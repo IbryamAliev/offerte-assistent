@@ -1,0 +1,8 @@
+[
+  {"id": "stuc_wand", "name_nl": "Wanden stucen", "name_en": "Plaster walls", "unit": "m2", "price": "22.00", "vat": "21", "always": false, "question_nl": "Hoeveel m² zijn de wanden?", "question_en": "How many m² are the walls?"},
+  {"id": "stuc_plafond", "name_nl": "Plafond stucen", "name_en": "Plaster ceiling", "unit": "m2", "price": "27.50", "vat": "21", "always": false, "question_nl": "Hoeveel m² is het plafond?", "question_en": "How many m² is the ceiling?"},
+  {"id": "schilder_wand", "name_nl": "Wanden schilderen", "name_en": "Paint walls", "unit": "m2", "price": "9.50", "vat": "21", "always": false, "question_nl": "Hoeveel m² wand moet er geschilderd worden?", "question_en": "How many m² of wall should we paint?"},
+  {"id": "schilder_plafond", "name_nl": "Plafond schilderen", "name_en": "Paint ceiling", "unit": "m2", "price": "11.00", "vat": "21", "always": false, "question_nl": "Hoeveel m² plafond moet er geschilderd worden?", "question_en": "How many m² of ceiling should we paint?"},
+  {"id": "schilder_kozijn", "name_nl": "Kozijn schilderen", "name_en": "Paint window frame", "unit": "stuk", "price": "85.00", "vat": "21", "always": false, "question_nl": "Hoeveel kozijnen moeten er geschilderd worden?", "question_en": "How many window frames should we paint?"},
+  {"id": "bezoek", "name_nl": "Bezoek en voorrijkosten", "name_en": "Visit and call-out", "unit": "keer", "price": "75.00", "vat": "21", "always": true, "question_nl": "", "question_en": ""}
+]

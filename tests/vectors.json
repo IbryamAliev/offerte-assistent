@@ -1,0 +1,115 @@
+{
+  "parse_decimal": [
+    ["60", "60.00"], ["12,5", "12.50"], ["12.5", "12.50"], ["1.320,00", "1320.00"], ["1,320.00", "1320.00"],
+    ["€ 27,50", "27.50"], [" 75 ", "75.00"], ["1.234.567,89", "1234567.89"], ["0", "0.00"], ["007", "7.00"],
+    ["1.250", null], ["1,250", null], ["12,345", null], ["", null], ["abc", null], ["-5", null], ["1e3", null],
+    ["12,", null], [",5", null], ["1.23.456", null], ["50-60", null], ["12,3,4", null], ["1,23.456", null], ["٣", null],
+    ["12345678901", null]
+  ],
+  "services": [
+    {"id": "walls", "name_nl": "Wanden stucen", "name_en": "Plaster walls", "unit": "m2", "price": "22.00", "vat": "21", "always": false, "question_nl": "Hoeveel m² zijn de wanden?", "question_en": "How many m² are the walls?"},
+    {"id": "ceiling", "name_nl": "Plafond stucen", "name_en": "Plaster ceiling", "unit": "m2", "price": "27.50", "vat": "21", "always": false, "question_nl": "Hoeveel m² is het plafond?", "question_en": "How many m² is the ceiling?"},
+    {"id": "visit", "name_nl": "Bezoek", "name_en": "Visit", "unit": "keer", "price": "75.00", "vat": "21", "always": true, "question_nl": "", "question_en": ""}
+  ],
+  "compute": [
+    {
+      "name": "the worked example from the brief",
+      "draft": {"customer_name": "Familie Voorbeeld", "timing": "maart", "lang": "nl", "lines": [
+        {"id": "a", "service_id": "walls", "qty": "60"},
+        {"id": "b", "service_id": "ceiling", "qty": "15"},
+        {"id": "c", "service_id": "visit", "qty": "1"}]},
+      "amounts": ["1320.00", "412.50", "75.00"],
+      "totals": {"net": "1807.50", "vat": [{"rate": "21", "base": "1807.50", "amount": "379.58"}], "gross": "2187.08"},
+      "blockers": [], "questions": [], "ready": true
+    },
+    {
+      "name": "ceiling size missing: no total, one question",
+      "draft": {"customer_name": "Familie Voorbeeld", "timing": "maart", "lang": "nl", "lines": [
+        {"id": "a", "service_id": "walls", "qty": "60"},
+        {"id": "b", "service_id": "ceiling", "qty": ""},
+        {"id": "c", "service_id": "visit", "qty": "1"}]},
+      "amounts": ["1320.00", null, "75.00"],
+      "totals": null, "blockers": ["quantity:b"], "questions": ["Hoeveel m² is het plafond?"], "ready": false
+    },
+    {
+      "name": "question follows the customer's language and names the room",
+      "draft": {"customer_name": "Sam", "timing": "May", "lang": "en", "lines": [
+        {"id": "b", "service_id": "ceiling", "qty": "", "room": "bedroom"}]},
+      "amounts": [null],
+      "totals": null, "blockers": ["quantity:b"], "questions": ["How many m² is the ceiling (bedroom)?"], "ready": false
+    },
+    {
+      "name": "work that is not in the price list never gets a price",
+      "draft": {"customer_name": "J", "timing": "mei", "lang": "nl", "lines": [
+        {"id": "a", "service_id": "walls", "qty": "10"},
+        {"id": "x", "service_id": null, "label": "gipswand plaatsen", "unit": "m2", "qty": "12"}]},
+      "amounts": ["220.00", null],
+      "totals": null, "blockers": ["not_in_list:x", "vat:x"], "questions": [], "ready": false
+    },
+    {
+      "name": "an off-list line the tradesperson priced by hand, with mixed VAT",
+      "draft": {"customer_name": "J", "timing": "mei", "lang": "nl", "lines": [
+        {"id": "a", "service_id": "walls", "qty": "10", "vat": "9"},
+        {"id": "x", "service_id": null, "label": "gipswand plaatsen", "unit": "m2", "qty": "12", "unit_price": "40,50", "vat": "21"}]},
+      "amounts": ["220.00", "486.00"],
+      "totals": {"net": "706.00", "vat": [{"rate": "9", "base": "220.00", "amount": "19.80"}, {"rate": "21", "base": "486.00", "amount": "102.06"}], "gross": "827.86"},
+      "blockers": [], "questions": [], "ready": true
+    },
+    {
+      "name": "half cents round up, not to even",
+      "draft": {"customer_name": "J", "timing": "mei", "lang": "nl", "lines": [
+        {"id": "a", "service_id": "walls", "qty": "0,5", "unit_price": "0,01"},
+        {"id": "b", "service_id": "walls", "qty": "0,5", "unit_price": "0,05"}]},
+      "amounts": ["0.01", "0.03"],
+      "totals": {"net": "0.04", "vat": [{"rate": "21", "base": "0.04", "amount": "0.01"}], "gross": "0.05"},
+      "blockers": [], "questions": [], "ready": true
+    },
+    {
+      "name": "a sum that goes wrong in floating point",
+      "draft": {"customer_name": "J", "timing": "mei", "lang": "nl", "lines": [
+        {"id": "a", "service_id": "walls", "qty": "1", "unit_price": "0,10"},
+        {"id": "b", "service_id": "walls", "qty": "1", "unit_price": "0,20"},
+        {"id": "c", "service_id": "walls", "qty": "1", "unit_price": "1,005"}]},
+      "amounts": ["0.10", "0.20", null],
+      "totals": null, "blockers": ["price:c"], "questions": [], "ready": false
+    },
+    {
+      "name": "missing customer name and timing: priced, but not ready",
+      "draft": {"customer_name": " ", "timing": "", "lang": "nl", "lines": [{"id": "a", "service_id": "walls", "qty": "10"}]},
+      "amounts": ["220.00"],
+      "totals": {"net": "220.00", "vat": [{"rate": "21", "base": "220.00", "amount": "46.20"}], "gross": "266.20"},
+      "blockers": ["customer_name"], "questions": ["Op welke naam mogen wij de offerte zetten?", "Wanneer wilt u het werk laten uitvoeren?"], "ready": false
+    },
+    {
+      "name": "missing timing alone does not block",
+      "draft": {"customer_name": "J", "timing": "", "lang": "en", "lines": [{"id": "a", "service_id": "walls", "qty": "10"}]},
+      "amounts": ["220.00"],
+      "totals": {"net": "220.00", "vat": [{"rate": "21", "base": "220.00", "amount": "46.20"}], "gross": "266.20"},
+      "blockers": [], "questions": ["When would you like the work to be done?"], "ready": true
+    },
+    {
+      "name": "only the fixed visit is not a quote",
+      "draft": {"customer_name": "J", "timing": "mei", "lang": "nl", "lines": [{"id": "c", "service_id": "visit", "qty": "1"}]},
+      "amounts": ["75.00"],
+      "totals": null, "blockers": ["no_work"], "questions": ["Welk werk wilt u laten uitvoeren?"], "ready": false
+    },
+    {
+      "name": "a service removed from the price list stops the total",
+      "draft": {"customer_name": "J", "timing": "mei", "lang": "nl", "lines": [{"id": "a", "service_id": "gone", "qty": "10", "vat": "21"}]},
+      "amounts": [null],
+      "totals": null, "blockers": ["not_in_list:a"], "questions": [], "ready": false
+    },
+    {
+      "name": "a VAT rate that does not exist is not accepted",
+      "draft": {"customer_name": "J", "timing": "mei", "lang": "nl", "lines": [{"id": "a", "service_id": "walls", "qty": "10", "vat": "0"}]},
+      "amounts": ["220.00"],
+      "totals": null, "blockers": ["vat:a"], "questions": [], "ready": false
+    },
+    {
+      "name": "zero quantity counts as missing",
+      "draft": {"customer_name": "J", "timing": "mei", "lang": "nl", "lines": [{"id": "a", "service_id": "walls", "qty": "0"}]},
+      "amounts": [null],
+      "totals": null, "blockers": ["quantity:a"], "questions": ["Hoeveel m² zijn de wanden?"], "ready": false
+    }
+  ]
+}
